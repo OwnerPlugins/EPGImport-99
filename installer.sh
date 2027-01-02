@@ -59,7 +59,7 @@ if ! command -v wget >/dev/null 2>&1; then
     esac
 fi
 
-if python --version 2>&1 | grep -q '^Python 3\.'; then
+if (python --version || python3 --version) 2>&1 | grep -q '^Python 3\.'; then
     echo "Python3 image detected"
     Packagerequests="python3-requests"
 else
@@ -121,7 +121,7 @@ elif [ -d "$TMPPATH/EPGImport-99-main/usr" ]; then
 else
     echo "Could not find plugin files in extracted archive"
     echo "Available directories in tmp:"
-    find "$TMPPATH" -type d | head -10
+    find "$TMPPATH" -type d | head -n 10
     cleanup
     exit 1
 fi
@@ -150,12 +150,12 @@ echo "Verifying installation..."
 if [ -d "$PLUGINPATH" ] && [ -n "$(ls -A "$PLUGINPATH" 2>/dev/null)" ]; then
     echo "Plugin directory found and not empty: $PLUGINPATH"
     echo "Plugin contents:"
-    ls -la "$PLUGINPATH/" | head -5
+    ls -la "$PLUGINPATH/" | head -n 5
     
     if [ -d "/etc/epgimport" ] && [ -n "$(ls -A "/etc/epgimport" 2>/dev/null)" ]; then
         echo "EPG sources directory found and not empty: /etc/epgimport"
         echo "Sources contents:"
-        ls -la "/etc/epgimport/" | head -5
+        ls -la "/etc/epgimport/" | head -n 5
     else
         echo "EPG sources directory is empty or missing"
     fi
@@ -189,7 +189,7 @@ fi
 
 [ -z "$distro_value" ] && distro_value="Unknown"
 [ -z "$distro_version" ] && distro_version="Unknown"
-python_vers=$(python --version 2>&1)
+python_vers=$( (python --version || python3 --version) 2>&1 | grep '^Python' | head -n 1)
 
 cat <<EOF
 
@@ -198,7 +198,7 @@ cat <<EOF
 #                developed by LULULLA                   #
 #               https://corvoboys.org                   #
 #########################################################
-#           your Device will RESTART Now                #
+#       Please RESTART the GUI manually to use it       #
 #########################################################
 Debug information:
 BOX MODEL: $box_type
